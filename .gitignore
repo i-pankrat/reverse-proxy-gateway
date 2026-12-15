@@ -1,0 +1,13 @@
+# Binaries and build outputs
+/bin/
+/build/
+*.exe
+*.aar
+*.jar
+*.out
+*.test
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/

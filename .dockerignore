@@ -1,0 +1,8 @@
+.git
+.github
+bin
+build
+docs
+*.aar
+*.exe
+*.out

@@ -1,0 +1,23 @@
+services:
+  gateway:
+    build:
+      context: .
+      target: gateway
+    environment:
+      PROXY_ADDR: ":8080"
+      AGENT_ADDR: ":9000"
+      AUTH_TOKEN: "${AUTH_TOKEN:-dev-secret}"
+    ports:
+      - "8080:8080"
+      - "9000:9000"
+
+  agent:
+    build:
+      context: .
+      target: agent
+    depends_on:
+      - gateway
+    environment:
+      GATEWAY_ENDPOINT: "gateway:9000"
+      AUTH_TOKEN: "${AUTH_TOKEN:-dev-secret}"
+    restart: on-failure

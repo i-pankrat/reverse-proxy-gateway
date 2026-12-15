@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Unit tests (with race detector)
+        run: go test -v -race -count=2 ./cmd/... ./internal/... ./pkg/...
+
+      - name: Integration tests (with race detector)
+        run: go test -v -race -count=2 ./integration/...
+
+      - name: Build binaries
+        run: |
+          mkdir -p build
+          go build -o build/gateway ./cmd/gateway
+          go build -o build/agent ./cmd/agent
+
+      - name: Build Docker images
+        run: |
+          docker build --target gateway -t reverse-proxy-gateway:ci .
+          docker build --target agent -t reverse-proxy-agent:ci .
